@@ -13,10 +13,16 @@ const RETIRED = [
   /OaiSYS|OaiSys/,
 ];
 
-/* The homepage one-liner on oaisys.gr, verbatim. It is the site link's subtitle, not the
-   lockup tagline: the tagline already sits under the logo, so it appears only there. */
+/* The homepage one-liner on oaisys.gr, verbatim. It is the site link's
+   structured-data subtitle, not the lockup tagline: the tagline already sits
+   under the logo, so it appears only there. */
 const ONE_LINER =
   "Access modern technology to solve the problems costing you time and bookings.";
+/* The same line with the approved problem line (manifest 4.1, Matthew,
+   18 Dec 2026): the contact card's visible "Visit oaisys.gr" row says
+   "time and money". */
+const SITE_LINK_LINE =
+  "Access modern technology to solve the problems costing you time and money.";
 const TAGLINE = "Your Business, Better.";
 
 test("metadata carries the current positioning and brand string", () => {
@@ -37,7 +43,8 @@ test("the contact cards no longer use the retired line", () => {
   for (const pattern of [/booking assistant/i, /tourism operators/i]) {
     expect(page).not.toMatch(pattern);
   }
-  expect(page).toContain(ONE_LINER);
+  expect(page).toContain(SITE_LINK_LINE);
+  expect(page).not.toContain(ONE_LINER);
 });
 
 test("the tagline is not duplicated below the logo", () => {

@@ -35,10 +35,10 @@ const userConfig: UserConfigType = {
   worksFor: "Oaisys",
   locale: "en_GB",
   lang: "en",
-  themeColor: "#356FA1",
+  themeColor: "#1868A0",
   themePreset: "ocean",
   theme: {
-    "color-primary": "#356FA1",
+    "color-primary": "#1868A0",
   },
   enableTypingAlias: false,
   socialNetworks: [

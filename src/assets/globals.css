@@ -1249,23 +1249,29 @@
 }
 
 /* Oaisys contact page — mirrors the printed business card.
-   Front: brand blue, reversed mark, white "Oaisys" with a sky "ai".
-   Back: white, a blue left edge, sky chips, sand accents. Lato throughout. */
+   Front: Aegean, reversed lockup, tagline in white.
+   Back: white, an Aegean left edge, Sky hairlines, Stone chips, Sand accents —
+   every value a Brand Kit 2 token (Ink, Aegean, Sky, Stone, Muted, Sand).
+   Manrope throughout: body 500, tags and buttons 600, headings 700. */
 .oc-page {
-  --oc-blue: #356fa1;
-  --oc-blue-deep: #2b5c86;
-  --oc-sky: #b7dcee;
-  --oc-wash: #eef6fb;
+  --oc-blue: #1868a0;
+  --oc-blue-deep: #12507c;
+  --oc-sky: #a8d8f0;
+  /* Sky lightened for the 14px detail text on Aegean: bare Sky lands at
+     3.90:1 there, this tint at 4.80:1 (WCAG AA needs 4.5:1). */
+  --oc-sky-light: #cfebfa;
+  --oc-wash: #e6e1d6;
   --oc-sand: #c9a876;
-  --oc-sand-light: #e3d9c6;
-  --oc-ink: #1f2a33;
-  --oc-muted: #5f6b75;
-  --oc-line: #dce8f0;
+  --oc-sand-light: #eae1d0;
+  --oc-ink: #1e2420;
+  --oc-muted: #555f59;
+  --oc-line: #a8d8f0;
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--oc-wash);
   color: var(--oc-ink);
-  font-family: var(--font-lato), "Lato", system-ui, sans-serif;
+  font-family: var(--font-manrope), "Manrope", system-ui, sans-serif;
+  font-weight: 500;
   color-scheme: light;
   -webkit-font-smoothing: antialiased;
 }
@@ -1284,7 +1290,7 @@
     min-height: 0;
     border-radius: 20px;
     overflow: hidden;
-    box-shadow: 0 1px 2px rgb(26 55 80 / 0.06), 0 18px 48px -18px rgb(26 55 80 / 0.28);
+    box-shadow: 0 1px 2px rgb(30 36 32 / 0.06), 0 18px 48px -18px rgb(30 36 32 / 0.28);
   }
 }
 .oc-front {
@@ -1293,20 +1299,16 @@
   text-align: center;
   padding: 44px 24px 34px;
 }
-.oc-mark {
-  width: 88px;
-  height: 88px;
-  margin: 0 auto 14px;
-  display: block;
-}
 .oc-title { margin: 0; line-height: 1; }
-.oc-wordmark {
-  font-weight: 700;
-  font-size: 52px;
-  letter-spacing: -0.5px;
-  color: #fff;
+/* The approved reversed lockup (mark + "Oaisys" wordmark) is the header: one
+   1600x400 raster, downscaled so it stays sharp, and the h1's accessible
+   name comes from its alt. Sized in vw so it fits narrow phones. */
+.oc-lockup {
+  display: block;
+  width: min(300px, 74vw);
+  height: auto;
+  margin: 0 auto;
 }
-.oc-sky { color: var(--oc-sky); }
 .oc-tagline {
   margin: 18px 0 0;
   font-weight: 700;
@@ -1317,18 +1319,10 @@
   font-size: 14px;
   color: var(--oc-sand-light);
 }
-/* Phones: mark and wordmark share one row so the hero is short and the action
-   list sits on the first screen. From 520px up the card stacks them again. */
+/* Phones: the lockup and the tagline stack tight so the action list sits on
+   the first screen. */
 @media (max-width: 519.98px) {
   .oc-front { padding: 20px 20px 16px; }
-  .oc-brand {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-  }
-  .oc-mark { width: 56px; height: 56px; margin: 0; }
-  .oc-wordmark { font-size: 42px; }
   .oc-tagline { margin-top: 12px; font-size: 18px; }
   .oc-address { margin-top: 4px; font-size: 13px; }
 }
@@ -1354,7 +1348,7 @@
   border-radius: 14px;
   background: var(--oc-blue);
   color: #fff !important;
-  box-shadow: 0 10px 22px -12px rgb(53 111 161 / 0.8);
+  box-shadow: 0 10px 22px -12px rgb(24 104 160 / 0.8);
   transition: background-color 160ms ease, transform 160ms ease;
 }
 .oc-primary:active { transform: scale(0.985); }
@@ -1371,7 +1365,7 @@
 .oc-primary-icon .oc-icon { width: 24px; height: 24px; }
 .oc-primary-text, .oc-row-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .oc-primary-title { font-weight: 700; font-size: 19px; }
-.oc-primary-detail { font-size: 14px; color: var(--oc-sky); margin-top: 2px; }
+.oc-primary-detail { font-size: 14px; color: var(--oc-sky-light); margin-top: 2px; }
 .oc-chevron { flex: none; font-size: 18px; color: var(--oc-sand); transition: transform 160ms ease; }
 .oc-primary .oc-chevron { color: var(--oc-sand-light); }
 .oc-grid {
@@ -1446,7 +1440,7 @@
   .oc-primary:hover .oc-chevron, .oc-row:hover .oc-chevron { transform: translateX(3px); }
   .oc-tile:hover, .oc-row:hover {
     border-color: var(--oc-sky);
-    box-shadow: 0 8px 20px -14px rgb(53 111 161 / 0.6);
+    box-shadow: 0 8px 20px -14px rgb(24 104 160 / 0.6);
   }
   .oc-back .oc-social:hover {
     --oc-icon-cut: var(--oc-blue);
@@ -1509,7 +1503,7 @@
 }
 .oc-error { font-size: 13px; color: #b3261e; min-height: 0; }
 .oc-error:empty { display: none; }
-.oc-consent label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 13px; color: var(--oc-muted); }
+.oc-consent label { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; font-size: 13px; color: var(--oc-muted); }
 .oc-consent input { margin-top: 3px; width: 18px; height: 18px; flex: none; }
 .oc-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .oc-submit {
@@ -1520,7 +1514,7 @@
   background: var(--oc-blue);
   color: #fff;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 .oc-submit:disabled { opacity: 0.6; cursor: progress; }

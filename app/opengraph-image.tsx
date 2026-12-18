@@ -34,7 +34,7 @@ export default function OGImage() {
     );
   }
 
-  const primary = userConfig.themeColor ?? "#2f5d62";
+  const primary = userConfig.themeColor ?? "#1868A0";
 
   return new ImageResponse(
     <div

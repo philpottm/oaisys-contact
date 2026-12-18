@@ -127,7 +127,7 @@ type Action = {
   download?: boolean;
 };
 
-const PHONE_DISPLAY = "+30 694 162 0276";
+const PHONE_DISPLAY = "+30 694 1620276";
 const PHONE_E164 = "+306941620276";
 const ADDRESS = "Agriteli, Kalamaria, Thessaloniki 551 32";
 const MAPS_URL =
@@ -175,7 +175,7 @@ const moreActions: Action[] = [
     icon: "globe",
     title: "Visit oaisys.gr",
     detail:
-      "Access modern technology to solve the problems costing you time and bookings.",
+      "Access modern technology to solve the problems costing you time and money.",
     external: true,
   },
 ];
@@ -206,33 +206,23 @@ const linkProps = (a: { external?: boolean; download?: boolean }) =>
       ? { download: "Oaisys.vcf" }
       : {};
 
-const Wordmark: React.FC = () => (
-  <span className="oc-wordmark" aria-label="Oaisys">
-    <span aria-hidden="true">O</span>
-    <span aria-hidden="true" className="oc-sky">
-      ai
-    </span>
-    <span aria-hidden="true">sys</span>
-  </span>
-);
-
 const OaisysContact: React.FC = () => (
   <div className="oc-page">
     <main className="oc-sheet">
       <header className="oc-front">
-        <div className="oc-brand">
+        {/* The approved lockup carries the mark and the "Oaisys" wordmark, so
+            the h1 is the image itself — showing the wordmark again as text
+            would print it twice. */}
+        <h1 className="oc-title">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/assets/mark-reversed.png"
-            alt=""
-            width={88}
-            height={88}
-            className="oc-mark"
+            src="/assets/oaisys-lockup-reversed-dark.png"
+            alt="Oaisys"
+            width={1600}
+            height={400}
+            className="oc-lockup"
           />
-          <h1 className="oc-title">
-            <Wordmark />
-          </h1>
-        </div>
+        </h1>
         <p className="oc-tagline">Your Business, Better.</p>
         <p className="oc-address">{ADDRESS}</p>
       </header>

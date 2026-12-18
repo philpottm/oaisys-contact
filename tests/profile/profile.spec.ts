@@ -17,11 +17,12 @@ test("the root is the Oaisys contact card, not the landing page", async ({
   await expect(page.locator("h1")).toHaveCount(1);
 
   // The lockup tagline appears once, under the logo; the website row carries
-  // the homepage one-liner instead of repeating it.
+  // the homepage one-liner with the approved "time and money" problem line
+  // (manifest 4.1) instead of repeating the tagline.
   await expect(page.getByText("Your Business, Better.")).toHaveCount(1);
   await expect(
     page.getByText(
-      "Access modern technology to solve the problems costing you time and bookings.",
+      "Access modern technology to solve the problems costing you time and money.",
     ),
   ).toHaveCount(1);
 
