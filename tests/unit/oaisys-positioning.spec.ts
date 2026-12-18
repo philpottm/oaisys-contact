@@ -13,14 +13,29 @@ const RETIRED = [
   /OaiSYS|OaiSys/,
 ];
 
-/* The homepage one-liner on oaisys.gr, verbatim. It is the site link's subtitle, not the
-   lockup tagline: the tagline already sits under the logo, so it appears only there. */
+/* The homepage one-liner on oaisys.gr, verbatim. It is the site link's
+   structured-data subtitle, not the lockup tagline: the tagline already sits
+   under the logo, so it appears only there. */
 const ONE_LINER =
   "Access modern technology to solve the problems costing you time and bookings.";
+/* The same line with the approved problem line (manifest 4.1, Matthew,
+   18 Dec 2026): the contact card's visible "Visit oaisys.gr" row says
+   "time and money". */
+const SITE_LINK_LINE =
+  "Access modern technology to solve the problems costing you time and money.";
 const TAGLINE = "Your Business, Better.";
 
+/* Approved by Matthew Philpott on 18 Dec 2026, 10:55 Athens (manifest 6.2):
+   the contact page's title, meta description and short intro, verbatim. */
+const APPROVED_TITLE = "Contact Oaisys | Your Business, Better.";
+const APPROVED_META =
+  "Contact Oaisys, consultancy for small businesses in Greece. Book a no-obligation consultation, email, call or message us on WhatsApp.";
+const APPROVED_INTRO =
+  "Tell us about your business. Book a no-obligation consultation, or email, call or message us on WhatsApp. We start with your problem and tell you honestly if we are not the right fit.";
+
 test("metadata carries the current positioning and brand string", () => {
-  expect(userConfig.metaTitle).toBe("Oaisys — Your Business, Better.");
+  expect(userConfig.metaTitle).toBe(APPROVED_TITLE);
+  expect(userConfig.metaDescription).toBe(APPROVED_META);
   const text = JSON.stringify(userConfig);
   for (const pattern of RETIRED) expect(text).not.toMatch(pattern);
 });
@@ -37,7 +52,9 @@ test("the contact cards no longer use the retired line", () => {
   for (const pattern of [/booking assistant/i, /tourism operators/i]) {
     expect(page).not.toMatch(pattern);
   }
-  expect(page).toContain(ONE_LINER);
+  expect(page).toContain(SITE_LINK_LINE);
+  expect(page).not.toContain(ONE_LINER);
+  expect(page).toContain(APPROVED_INTRO);
 });
 
 test("the tagline is not duplicated below the logo", () => {
