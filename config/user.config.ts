@@ -21,9 +21,11 @@ const userConfig: UserConfigType = {
   avatarAlt: "Oaisys",
   fullName: "Oaisys",
   alias: "@oaisys",
-  metaTitle: "Oaisys — Your Business, Better.",
+  // Approved by Matthew Philpott, 18 Dec 2026 10:55 Athens (manifest 6.2).
+  // Flows to <title>, og:title/twitter:title and og:description/twitter:description.
+  metaTitle: "Contact Oaisys | Your Business, Better.",
   metaDescription:
-    "Access modern technology to solve the problems costing you time and bookings. For tourism businesses in Greece: accommodation, rentals, tours and food.",
+    "Contact Oaisys, consultancy for small businesses in Greece. Book a no-obligation consultation, email, call or message us on WhatsApp.",
   keywords: [
     "Oaisys",
     "tourism businesses",

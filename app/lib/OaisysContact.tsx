@@ -130,6 +130,10 @@ type Action = {
 const PHONE_DISPLAY = "+30 694 1620276";
 const PHONE_E164 = "+306941620276";
 const ADDRESS = "Agriteli, Kalamaria, Thessaloniki 551 32";
+/* Approved short page intro (manifest 6.2, Matthew, 18 Dec 2026 10:55
+   Athens), verbatim — a const so the string stays character-for-character. */
+const PAGE_INTRO =
+  "Tell us about your business. Book a no-obligation consultation, or email, call or message us on WhatsApp. We start with your problem and tell you honestly if we are not the right fit.";
 const MAPS_URL =
   "https://www.google.com/maps/place//data=!4m2!3m1!1s0x14a83f749778655b:0x649b3306ae046387?sa=X&ved=1t:8290&hl=en-GB&ictx=111";
 
@@ -228,6 +232,8 @@ const OaisysContact: React.FC = () => (
       </header>
 
       <section className="oc-back" aria-label="Contact Oaisys">
+        {/* Approved short page intro (manifest 6.2, Matthew, 18 Dec 2026). */}
+        <p className="oc-intro">{PAGE_INTRO}</p>
         <a
           href="https://book.oaisys.gr/"
           target="_blank"

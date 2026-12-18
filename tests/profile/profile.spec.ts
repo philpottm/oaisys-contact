@@ -6,15 +6,39 @@ import { test, expect } from "@playwright/test";
  * asserted here is the mirror image of tests/landing.spec.ts.
  */
 
+/* Approved by Matthew Philpott on 18 Dec 2026, 10:55 Athens (manifest 6.2):
+   the contact page's title, meta description and short intro, verbatim. */
+const APPROVED_TITLE = "Contact Oaisys | Your Business, Better.";
+const APPROVED_META =
+  "Contact Oaisys, consultancy for small businesses in Greece. Book a no-obligation consultation, email, call or message us on WhatsApp.";
+const APPROVED_INTRO =
+  "Tell us about your business. Book a no-obligation consultation, or email, call or message us on WhatsApp. We start with your problem and tell you honestly if we are not the right fit.";
+
 test("the root is the Oaisys contact card, not the landing page", async ({
   page,
 }) => {
   await page.goto("/");
 
+  // The approved metadata reaches the document head and the social tags.
+  await expect(page).toHaveTitle(APPROVED_TITLE);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    APPROVED_META,
+  );
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    "content",
+    APPROVED_TITLE,
+  );
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+    "content",
+    APPROVED_META,
+  );
+
   await expect(page.locator(".oc-tagline")).toHaveText(
     "Your Business, Better.",
   );
   await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator(".oc-intro")).toHaveText(APPROVED_INTRO);
 
   // The lockup tagline appears once, under the logo; the website row carries
   // the homepage one-liner with the approved "time and money" problem line
