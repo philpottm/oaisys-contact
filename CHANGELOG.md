@@ -12,6 +12,28 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 > from the versions actually published, so headings below follow the npm
 > versions. See [Release tagging](#release-tagging).
 
+## [Unreleased]
+
+### Added
+
+- **Invisible lead attribution on contact.oaisys.gr.** A first-in-`<head>`
+  boot script (`app/lib/attribution.ts`) keeps an opaque `?r=` / `#r=` campaign
+  code for the life of the tab in one `sessionStorage` key (no cookie, no
+  `localStorage`, no network request) and removes it from the address bar with
+  `history.replaceState`. The contact form sends `oaisys_ref`, `oaisys_landing`
+  and `oaisys_first_seen_at` on the contact and the conversation, and the chat
+  widget gets them through `setCustomAttributes` and
+  `setConversationCustomAttributes` before it opens. Nothing is sent without a
+  valid code; `oaisys_campaign` and `oaisys_source` are resolved server-side
+  and never written by the browser. Spec: GuestPilotAI/oaisys PR #3328.
+
+### Changed
+
+- **Contact form consent wording and version.** The consent line now adds "and
+  may record which Oaisys message or page brought me here", and
+  `consent_version` moves from `2026-11-contact-card-v1` to
+  `2027-01-contact-card-v2`.
+
 ## [3.2.1] - 2026-10-05
 
 A follow-up to the 3.2.0 loading fix for the classic layout. No config change

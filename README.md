@@ -103,3 +103,49 @@ In Chatwoot, add `https://contact.oaisys.gr` to the Website inbox's Allowed
 Domains, and make sure the API inbox has agents. Tests: `npm run test:chat`
 (a build with placeholder values; Chatwoot is never contacted) and the
 default-build check in `tests/profile/profile.spec.ts`.
+
+### Invisible lead attribution
+
+A link in an Oaisys message can carry a short opaque campaign code,
+`https://contact.oaisys.gr/?r=<code>` (or `#r=<code>`). It is not a UTM
+parameter and not personal data. Spec:
+[GuestPilotAI/oaisys PR #3328](https://github.com/GuestPilotAI/oaisys/pull/3328),
+`docs/specs/invisible-lead-attribution-2026-12-17.md`.
+
+- **Capture.** `app/lib/attribution.ts` holds a small boot script (about 600
+  bytes, synchronous, no dependencies) injected by `app/layout.tsx` as the first
+  inline `<script>` in `<head>` (Next adds its own `async` chunk scripts ahead
+  of it; none of them reads the URL). It reads `r` from the query, else `#r=`
+  from the fragment, accepts only `^[A-Za-z0-9_-]{16,64}$` and discards
+  anything else (wrong shape, oversize, repeated `r`). It then removes `r` and
+  `#r=` from the address bar with `history.replaceState` (never `pushState`,
+  so Back is not trapped), leaving every other parameter and the fragment as
+  they were.
+- **Storage.** `{ref, first_seen_at, landing}` under one `sessionStorage` key,
+  `oaisys:attribution`: scoped to the tab, gone when it closes. No cookie, no
+  `localStorage`, no network request. A newer valid code replaces the stored
+  one; a URL with no code never erases it; a record older than 7 days is
+  ignored on read. Blocked storage means no attribution and no error.
+- **Chatwoot.** The browser writes only `oaisys_ref`, `oaisys_landing` (host
+  plus path, at most 256 characters) and `oaisys_first_seen_at`
+  (`YYYY-MM-DDTHH:MM:SSZ`): on the contact and, with the form, on the
+  conversation too (`custom_attributes` on conversation create). In the chat
+  widget they are set with `$chatwoot.setCustomAttributes` and
+  `setConversationCustomAttributes` before it opens (best effort: the form is
+  the reliable path, and a missing attribute never blocks a message). The code
+  is never put in the visible message text. `oaisys_campaign` and
+  `oaisys_source` are **never** sent from the browser; the CRM receiver writes
+  them from its server-side registry. With no valid code nothing is sent at
+  all: no attribute means "unknown", never a default such as "website".
+- **Consent.** The form's consent line reads "I agree that Oaisys may use
+  these details to reply to me, and may record which Oaisys message or page
+  brought me here, as described in the privacy notice." and
+  `consent_version` is `2027-01-contact-card-v2`. Bump it whenever that
+  wording changes.
+- **In Chatwoot (attended).** Define the five `oaisys_*` contact and
+  conversation custom attributes, and confirm on a staging inbox that
+  attributes set through the widget land on the conversation (spec E1).
+
+Tests: `tests/unit/attribution.spec.ts` (vitest: the script, the validator and
+the 7-day expiry) and `tests/chat/attribution.spec.ts` (Playwright, via
+`npm run test:chat`).
