@@ -1,13 +1,36 @@
 "use client";
 
 import React, { useState } from "react";
+import { getAttribution } from "./attribution";
 import { chatwootConfig } from "./chatwoot";
 
 type ChatwootWindow = Window & {
   chatwootSettings?: Record<string, unknown>;
   chatwootSDK?: { run: (options: { websiteToken: string; baseUrl: string }) => void };
-  $chatwoot?: { toggle: (state?: "open" | "close") => void };
+  $chatwoot?: {
+    toggle: (state?: "open" | "close") => void;
+    setCustomAttributes?: (attributes: Record<string, string>) => void;
+    setConversationCustomAttributes?: (
+      attributes: Record<string, string>,
+    ) => void;
+  };
 };
+
+/**
+ * Best effort: hands the widget the three browser-written `oaisys_*`
+ * attributes, on the contact and on the conversation, before it opens. With
+ * no valid campaign code nothing is sent; a failure never blocks the chat.
+ */
+function tagWithAttribution(w: ChatwootWindow) {
+  const attributes = getAttribution();
+  if (!attributes) return;
+  try {
+    w.$chatwoot?.setCustomAttributes?.(attributes);
+    w.$chatwoot?.setConversationCustomAttributes?.(attributes);
+  } catch {
+    /* the SDK is a third-party script: its failure must not stop the chat */
+  }
+}
 
 /**
  * The discreet live-chat entry: a round icon in the social row, the same
@@ -37,6 +60,7 @@ const OaisysChat: React.FC = () => {
       "chatwoot:ready",
       () => {
         setLoading(false);
+        tagWithAttribution(w);
         w.$chatwoot?.toggle("open");
       },
       { once: true },
