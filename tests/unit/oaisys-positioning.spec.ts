@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "vitest";
 import userConfig from "../../config/user.config";
+import defaultConfig from "../../src/default.config";
 
 // Current Oaisys positioning (oaisys.gr leave-behind v11 copy, 12 Nov 2026): the retired
 // "AI booking assistant for Greek tourism operators" line, "operators" and "AI" do not
@@ -60,4 +61,28 @@ test("the contact cards no longer use the retired line", () => {
 test("the tagline is not duplicated below the logo", () => {
   const page = readFileSync("app/lib/OaisysContact.tsx", "utf8");
   expect(page.split(TAGLINE)).toHaveLength(2);
+});
+
+/* 19 Dec 2026 (Matthew): every LinkedIn link points at his personal profile,
+   never the company page. */
+const PERSONAL_LINKEDIN = "https://www.linkedin.com/in/philpottmatthew";
+
+test("LinkedIn links only to Matthew's personal profile", () => {
+  for (const file of [
+    "config/user.config.ts",
+    "app/lib/OaisysContact.tsx",
+    "src/default.config.ts",
+  ]) {
+    expect(readFileSync(file, "utf8")).not.toMatch(/linkedin\.com\/company/i);
+  }
+  const linkedin = defaultConfig.socialNetworks?.filter(
+    (entry) => entry.title === "LinkedIn",
+  );
+  expect(linkedin?.length).toBeGreaterThan(0);
+  for (const entry of linkedin ?? []) expect(entry.url).toBe(PERSONAL_LINKEDIN);
+  // The Portfolio tile reuses the LinkedIn icon but is not a LinkedIn link.
+  const portfolio = defaultConfig.socialNetworks?.find(
+    (entry) => entry.title === "Portfolio",
+  );
+  expect(portfolio?.url).not.toMatch(/linkedin\.com/i);
 });
