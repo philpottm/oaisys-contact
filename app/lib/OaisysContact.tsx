@@ -23,7 +23,8 @@ type IconName =
   | "instagram"
   | "facebook"
   | "youtube"
-  | "x";
+  | "x"
+  | "linkedin";
 
 const stroke = {
   fill: "none",
@@ -109,6 +110,13 @@ const Icon: React.FC<{ name: IconName; className?: string }> = ({
         fill="currentColor"
         d="M17.5 3.5h3l-6.6 7.5 7.7 9.5h-6l-4.7-6-5.4 6h-3l7-8L2.4 3.5h6.2l4.3 5.5Zm-1 15.3h1.7L7.6 5.1H5.8Z"
       />
+    ),
+    linkedin: (
+      <g fill="currentColor">
+        <circle cx="6.4" cy="6.7" r="1.9" />
+        <rect x="4.8" y="9.6" width="3.2" height="9.8" />
+        <path d="M10.2 9.6h3v1.4c.5-.9 1.6-1.6 3.1-1.6 2.7 0 3.9 1.7 3.9 4.5v5.5h-3.2v-5c0-1.4-.5-2.3-1.7-2.3s-2 .9-2 2.4v4.9h-3Z" />
+      </g>
     ),
   };
   return (
@@ -201,6 +209,12 @@ const socials: { href: string; icon: IconName; label: string }[] = [
     label: "YouTube",
   },
   { href: "https://x.com/OaisysGR", icon: "x", label: "X" },
+  /* Matthew's personal profile, never the company page (19 Dec 2026). */
+  {
+    href: "https://www.linkedin.com/in/philpottmatthew",
+    icon: "linkedin",
+    label: "LinkedIn",
+  },
 ];
 
 const linkProps = (a: { external?: boolean; download?: boolean }) =>

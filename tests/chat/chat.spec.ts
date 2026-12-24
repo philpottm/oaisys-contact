@@ -33,16 +33,70 @@ test("the chat icon is a social icon: same size, last in the row, right of X", a
     "Facebook",
     "YouTube",
     "X",
+    "LinkedIn",
     "Chat with Oaisys",
   ]);
 
   const x = await boxOf(page.getByRole("link", { name: "X", exact: true }));
+  const linkedin = await boxOf(page.getByRole("link", { name: "LinkedIn", exact: true }));
   const chat = await boxOf(page.getByRole("button", { name: "Chat with Oaisys" }));
-  expect(chat.width).toBeCloseTo(x.width, 0);
-  expect(chat.height).toBeCloseTo(x.height, 0);
-  expect(chat.y).toBeCloseTo(x.y, 0);
-  expect(chat.x).toBeGreaterThan(x.x);
+  for (const icon of [x, linkedin]) {
+    expect(chat.width).toBeCloseTo(icon.width, 0);
+    expect(chat.height).toBeCloseTo(icon.height, 0);
+    expect(chat.y).toBeCloseTo(icon.y, 0);
+    expect(chat.x).toBeGreaterThan(icon.x);
+  }
+  // LinkedIn sits after X, so the chat icon stays last, right of both.
+  expect(linkedin.x).toBeGreaterThan(x.x);
 });
+
+test("the LinkedIn icon opens Matthew's personal profile like the other social links", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const link = page.getByRole("link", { name: "LinkedIn", exact: true });
+  await expect(link).toHaveAttribute(
+    "href",
+    "https://www.linkedin.com/in/philpottmatthew",
+  );
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  await expect(link).toHaveClass(/oc-social/);
+});
+
+/* 360 and 390 are the required phone widths; 350, 373 and 374 sit on and around
+   the gap breakpoint (374px), where the circles used to shrink into ovals. */
+for (const width of [350, 360, 373, 374, 390]) {
+  test(`the six-icon social row is round, on one line and in bounds at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const icons = page.locator(".oc-socials > *");
+    await expect(icons).toHaveCount(6);
+    // Every circle keeps its 42x42 size: width equals height (round, not oval).
+    const sizes = await icons.evaluateAll((els) =>
+      els.map((el) => {
+        const b = el.getBoundingClientRect();
+        return [b.width, b.height];
+      }),
+    );
+    for (const [w, h] of sizes) {
+      expect(w).toBeCloseTo(h, 1);
+      expect(w).toBeCloseTo(42, 1);
+    }
+    const tops = await icons.evaluateAll((els) =>
+      els.map((el) => Math.round(el.getBoundingClientRect().top)),
+    );
+    expect(new Set(tops).size).toBe(1);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    const last = await boxOf(icons.last());
+    expect(last.x + last.width).toBeLessThanOrEqual(width);
+  });
+}
 
 test("nothing is fetched from Chatwoot until the icon is clicked, then the SDK runs with no floating bubble", async ({
   page,
