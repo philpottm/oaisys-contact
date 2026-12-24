@@ -1551,6 +1551,12 @@
   .oc-back .oc-social { width: 42px; height: 42px; }
   .oc-footer { padding-top: 4px; }
 }
+/* Six 42px circles need 322px at a 14px gap, and the row is 52px narrower than
+   the viewport, so below 374px they would flex-shrink into ovals. A tighter
+   gap keeps every circle round at 42x42 (six circles = 297px, fits from 349px). */
+@media (max-width: 373.98px) {
+  .oc-socials { gap: 9px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .oc-primary, .oc-tile, .oc-row, .oc-chevron, .oc-social { transition: none; }
 }

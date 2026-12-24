@@ -64,12 +64,27 @@ test("the LinkedIn icon opens Matthew's personal profile like the other social l
   await expect(link).toHaveClass(/oc-social/);
 });
 
-for (const width of [360, 390]) {
-  test(`the six-icon social row stays on one line at ${width}px`, async ({ page }) => {
+/* 360 and 390 are the required phone widths; 350, 373 and 374 sit on and around
+   the gap breakpoint (374px), where the circles used to shrink into ovals. */
+for (const width of [350, 360, 373, 374, 390]) {
+  test(`the six-icon social row is round, on one line and in bounds at ${width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     const icons = page.locator(".oc-socials > *");
     await expect(icons).toHaveCount(6);
+    // Every circle keeps its 42x42 size: width equals height (round, not oval).
+    const sizes = await icons.evaluateAll((els) =>
+      els.map((el) => {
+        const b = el.getBoundingClientRect();
+        return [b.width, b.height];
+      }),
+    );
+    for (const [w, h] of sizes) {
+      expect(w).toBeCloseTo(h, 1);
+      expect(w).toBeCloseTo(42, 1);
+    }
     const tops = await icons.evaluateAll((els) =>
       els.map((el) => Math.round(el.getBoundingClientRect().top)),
     );
