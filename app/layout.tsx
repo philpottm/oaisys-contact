@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import React from "react";
-import { Lato } from "next/font/google";
+import { Manrope } from "next/font/google";
 import "@/assets/globals.css";
 import { Analytics, ThemeProvider } from "@/index";
 import { buildMetadata } from "@/seo";
@@ -9,9 +9,11 @@ import { ThemePresetProvider } from "./lib/ThemePresetProvider";
 import { PRESET_BOOT_SCRIPT } from "./lib/themePreset";
 import userConfig from "../config/user.config";
 
-const font = Lato({
-  weight: ["400", "700"],
-  variable: "--font-lato",
+// Brand Kit 2 typeface. The contact card styles the body at 500, tags and
+// buttons at 600 and headings at 700, so those are the weights fetched.
+const font = Manrope({
+  weight: ["500", "600", "700"],
+  variable: "--font-manrope",
   subsets: ["latin"],
   display: "swap",
 });
@@ -28,7 +30,7 @@ export const metadata: Metadata = {
   manifest: `${basePath}/manifest.json`,
   other: {
     ...baseMetadata.other,
-    "msapplication-TileColor": userConfig.themeColor ?? "#2f5d62",
+    "msapplication-TileColor": userConfig.themeColor ?? "#1868A0",
   },
 };
 
@@ -39,7 +41,7 @@ export const viewport: Viewport = {
   themeColor: [
     {
       media: "(prefers-color-scheme: light)",
-      color: userConfig.themeColor ?? "#2f5d62",
+      color: userConfig.themeColor ?? "#1868A0",
     },
     // Mirrors --color-background-start under .dark, so the browser chrome
     // matches the page rather than sitting against it. Measured from the
@@ -61,7 +63,7 @@ export default function RootLayout({
         <link
           rel="mask-icon"
           href={`${basePath}/safari-pinned-tab.svg`}
-          color={userConfig.themeColor ?? "#2f5d62"}
+          color={userConfig.themeColor ?? "#1868A0"}
         />
 
         {/* Before the stylesheet's defaults get a chance to paint. */}

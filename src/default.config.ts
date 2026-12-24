@@ -31,7 +31,9 @@ const defaultConfig: UserConfigType = {
       group: "socialnetwork",
     },
     {
-      url: "#",
+      // Matthew's personal LinkedIn (19 Dec 2026): every LinkedIn link on the
+      // site points here, never the company page.
+      url: "https://www.linkedin.com/in/philpottmatthew",
       iconSrc: linkedinIcon,
       title: "LinkedIn",
       description: "Building my professional network. Let's connect! 🌐",

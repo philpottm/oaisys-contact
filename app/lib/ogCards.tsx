@@ -22,7 +22,7 @@ export function avatarCard(): ImageResponse {
   );
   const avatarSrc = `data:image/png;base64,${avatarBuffer.toString("base64")}`;
 
-  const primary = userConfig.themeColor ?? "#2f5d62";
+  const primary = userConfig.themeColor ?? "#1868A0";
 
   return new ImageResponse(
     <div
