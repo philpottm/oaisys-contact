@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useId, useRef, useState } from "react";
+import { getAttribution } from "./attribution";
 import { chatwootConfig } from "./chatwoot";
 
 const EMAIL = "info@oaisys.gr";
 const MAILTO = `mailto:${EMAIL}?subject=Message%20for%20Oaisys`;
 const PRIVACY_URL = "https://oaisys.gr/privacy.html";
-const CONSENT_VERSION = "2026-11-contact-card-v1";
+const CONSENT_VERSION = "2027-01-contact-card-v2";
 const RATE_LIMIT_KEY = "oaisys-contact-last-sent";
 const RATE_LIMIT_MS = 30_000;
 const OTHER = "Another kind of business";
@@ -97,6 +98,9 @@ async function sendToChatwoot(data: FormData): Promise<void> {
       ? text("businessTypeOther")
       : text("businessType");
   const inbox = `${baseUrl}/public/api/v1/inboxes/${encodeURIComponent(inboxIdentifier)}`;
+  // Browser-written `oaisys_*` attributes; undefined (so nothing at all) with
+  // no valid campaign code. Campaign and source are never sent from here.
+  const attribution = getAttribution();
 
   const contact = await post(`${inbox}/contacts`, {
     name: text("name"),
@@ -106,6 +110,7 @@ async function sendToChatwoot(data: FormData): Promise<void> {
       business_type: type,
       consent_version: CONSENT_VERSION,
       source: "contact.oaisys.gr",
+      ...attribution,
     },
   });
   const sourceId = contact.source_id;
@@ -113,7 +118,7 @@ async function sendToChatwoot(data: FormData): Promise<void> {
 
   const conversation = await post(
     `${inbox}/contacts/${encodeURIComponent(sourceId)}/conversations`,
-    {},
+    attribution ? { custom_attributes: attribution } : {},
   );
   if (typeof conversation.id !== "number") throw new Error("no conversation");
 
@@ -285,7 +290,8 @@ const OaisysContactForm: React.FC = () => {
                   aria-describedby={`${id("consent-text")}${errors.consent ? ` ${id("consent-error")}` : ""}`}
                 />
                 <span id={id("consent-text")}>
-                  I agree that Oaisys may use these details to reply to me, as
+                  I agree that Oaisys may use these details to reply to me, and
+                  may record which Oaisys message or page brought me here, as
                   described in the{" "}
                   <a className="oc-link" href={PRIVACY_URL} target="_blank" rel="noopener noreferrer">
                     privacy notice

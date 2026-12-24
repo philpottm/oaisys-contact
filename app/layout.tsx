@@ -6,6 +6,7 @@ import { Analytics, ThemeProvider } from "@/index";
 import { buildMetadata } from "@/seo";
 import { appUrl } from "./lib/siteMeta";
 import { ThemePresetProvider } from "./lib/ThemePresetProvider";
+import { ATTRIBUTION_BOOT_SCRIPT } from "./lib/attribution";
 import { PRESET_BOOT_SCRIPT } from "./lib/themePreset";
 import userConfig from "../config/user.config";
 
@@ -59,6 +60,10 @@ export default function RootLayout({
   return (
     <html lang={userConfig.lang ?? "en"} suppressHydrationWarning>
       <head>
+        {/* Lead attribution: must stay the FIRST script in <head>, so the
+            campaign code is stored and gone from the address bar before any
+            other script (or the analytics component) can read the URL. */}
+        <script dangerouslySetInnerHTML={{ __html: ATTRIBUTION_BOOT_SCRIPT }} />
         <meta name="format-detection" content="telephone=no" />
         <link
           rel="mask-icon"
