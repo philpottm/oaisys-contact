@@ -86,3 +86,19 @@ test("LinkedIn links only to Matthew's personal profile", () => {
   );
   expect(portfolio?.url).not.toMatch(/linkedin\.com/i);
 });
+
+test("the contact page's LinkedIn icon links to the personal profile, after X", () => {
+  const page = readFileSync("app/lib/OaisysContact.tsx", "utf8");
+  // Every LinkedIn URL on the contact page is the personal one.
+  const urls = page.match(/https?:\/\/[^"'`\s]*linkedin\.com[^"'`\s]*/gi) ?? [];
+  expect(urls).toEqual([PERSONAL_LINKEDIN]);
+  // The row entry: LinkedIn label and icon, directly after X (chat icon stays last).
+  const row = page.slice(page.indexOf("const socials"), page.indexOf("const linkProps"));
+  const labels = [...row.matchAll(/label:\s*"([^"]+)"/g)].map((m) => m[1]);
+  expect(labels).toEqual(["Instagram", "Facebook", "YouTube", "X", "LinkedIn"]);
+  expect(row).toMatch(
+    new RegExp(
+      `href:\\s*"${PERSONAL_LINKEDIN.replaceAll(".", "\\.")}",\\s*icon:\\s*"linkedin",\\s*label:\\s*"LinkedIn"`,
+    ),
+  );
+});
