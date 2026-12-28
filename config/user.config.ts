@@ -53,6 +53,13 @@ const userConfig: UserConfigType = {
       span: "2x2",
     },
     {
+      url: "https://oaisys.gr/digital-presence-check/",
+      iconSrc: "/assets/mark.png",
+      title: "Ask for your Digital Presence Check",
+      description: "How your business shows up online",
+      group: "website",
+    },
+    {
       url: "https://oaisys.gr",
       iconSrc: "/assets/mark.png",
       title: "Oaisys",
@@ -61,17 +68,17 @@ const userConfig: UserConfigType = {
       group: "website",
     },
     {
-      url: "mailto:info@oaisys.gr",
-      iconSrc: "/assets/mark.png",
-      title: "Email us",
-      description: "info@oaisys.gr",
-      group: "socialnetwork",
-    },
-    {
       url: "tel:+306941620276",
       iconSrc: "/assets/mark.png",
       title: "Call us",
       description: "+30 694 1620276",
+      group: "socialnetwork",
+    },
+    {
+      url: "mailto:info@oaisys.gr",
+      iconSrc: "/assets/mark.png",
+      title: "Email us",
+      description: "info@oaisys.gr",
       group: "socialnetwork",
     },
     {

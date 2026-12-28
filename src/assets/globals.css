@@ -1371,6 +1371,17 @@
 .oc-primary-detail { font-size: 14px; color: var(--oc-sky-light); margin-top: 2px; }
 .oc-chevron { flex: none; font-size: 18px; color: var(--oc-sand); transition: transform 160ms ease; }
 .oc-primary .oc-chevron { color: var(--oc-sand-light); }
+/* Second action under "Book a meeting": same shape, outlined, so the two read
+   as a pair without competing. */
+.oc-check {
+  background: #fff;
+  color: var(--oc-blue) !important;
+  border: 1.5px solid var(--oc-blue);
+  box-shadow: none;
+}
+.oc-check .oc-primary-icon { background: var(--oc-wash); color: var(--oc-blue); }
+.oc-check .oc-primary-detail { color: var(--oc-muted); }
+.oc-check .oc-chevron { color: var(--oc-blue); }
 .oc-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1440,6 +1451,7 @@
    hovered state. tests/interaction.spec.ts enforces the guard. */
 @media (hover: hover) and (pointer: fine) {
   .oc-primary:hover { background: var(--oc-blue-deep); }
+  .oc-check:hover { background: var(--oc-wash); }
   .oc-primary:hover .oc-chevron, .oc-row:hover .oc-chevron { transform: translateX(3px); }
   .oc-tile:hover, .oc-row:hover {
     border-color: var(--oc-sky);

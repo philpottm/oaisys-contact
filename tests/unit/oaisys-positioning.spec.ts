@@ -102,3 +102,47 @@ test("the contact page's LinkedIn icon links to the personal profile, after X", 
     ),
   );
 });
+
+/* 29 Dec 2026 (mystery shop, 24 Dec): the booking buttons on oaisys.gr land
+   here, so the page must offer the Digital Presence Check, keep "Book a
+   meeting", and put phone and WhatsApp ahead of the social links. */
+const CHECK_URL = "https://oaisys.gr/digital-presence-check/";
+
+test("the contact page offers the Digital Presence Check beside Book a meeting", () => {
+  const page = readFileSync("app/lib/OaisysContact.tsx", "utf8");
+  expect(page).toContain("Ask for your Digital Presence Check");
+  expect(page).toContain(`const CHECK_URL = "${CHECK_URL}"`);
+  expect(page).toContain("Book a meeting");
+  expect(page).toContain('href="https://book.oaisys.gr/"');
+  // Book first, the Check second, both ahead of the contact tiles.
+  expect(page.indexOf("Book a meeting")).toBeLessThan(
+    page.indexOf("Ask for your Digital Presence Check"),
+  );
+  expect(page.indexOf("Ask for your Digital Presence Check")).toBeLessThan(
+    page.indexOf('<div className="oc-grid">'),
+  );
+  const link = userConfig.socialNetworks?.find((l) => l.url === CHECK_URL);
+  expect(link?.title).toBe("Ask for your Digital Presence Check");
+});
+
+test("phone and WhatsApp come first among the tiles and before the socials", () => {
+  const page = readFileSync("app/lib/OaisysContact.tsx", "utf8");
+  const tiles = page.slice(
+    page.indexOf("const contactActions"),
+    page.indexOf("const moreActions"),
+  );
+  const titles = [...tiles.matchAll(/title:\s*"([^"]+)"/g)].map((m) => m[1]);
+  expect(titles).toEqual(["Call us", "WhatsApp", "Email us", "Find us"]);
+  expect(page.indexOf("contactActions.map")).toBeLessThan(
+    page.indexOf("socials.map"),
+  );
+});
+
+test("new Check copy keeps the copy rules", () => {
+  const page = readFileSync("app/lib/OaisysContact.tsx", "utf8");
+  const block = page.slice(
+    page.indexOf("const CHECK_URL"),
+    page.indexOf("const MAPS_URL"),
+  ) + page.slice(page.indexOf('className="oc-primary oc-check"'), page.indexOf('<div className="oc-grid">'));
+  expect(block).not.toMatch(/free|€|\$|guarantee|[–—]/i);
+});
