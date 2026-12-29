@@ -194,8 +194,7 @@ const moreActions: Action[] = [
     href: "https://oaisys.gr",
     icon: "globe",
     title: "Visit oaisys.gr",
-    detail:
-      "Access modern technology to solve the problems costing you time and money.",
+    detail: "See how we help small businesses in Greece.",
     external: true,
   },
 ];

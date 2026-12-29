@@ -14,16 +14,16 @@ const RETIRED = [
   /OaiSYS|OaiSys/,
 ];
 
-/* The homepage one-liner on oaisys.gr, verbatim. It is the site link's
-   structured-data subtitle, not the lockup tagline: the tagline already sits
-   under the logo, so it appears only there. */
-const ONE_LINER =
-  "Access modern technology to solve the problems costing you time and bookings.";
-/* The same line with the approved problem line (manifest 4.1, Matthew,
-   18 Dec 2026): the contact card's visible "Visit oaisys.gr" row says
-   "time and money". */
-const SITE_LINK_LINE =
-  "Access modern technology to solve the problems costing you time and money.";
+/* 29 Dec 2026 (mystery shop re-test): the old "Access modern technology"
+   line, in either wording, no longer appears on the contact card or in its
+   structured data. The "Visit oaisys.gr" row says in plain words what a
+   visitor finds there. */
+const SITE_LINK_LINE = "See how we help small businesses in Greece.";
+const RETIRED_LINES = [
+  "Access modern technology",
+  "time and bookings",
+  "time and money",
+];
 const TAGLINE = "Your Business, Better.";
 
 /* Approved by Matthew Philpott on 18 Dec 2026, 10:55 Athens (manifest 6.2):
@@ -41,20 +41,24 @@ test("metadata carries the current positioning and brand string", () => {
   for (const pattern of RETIRED) expect(text).not.toMatch(pattern);
 });
 
-test("the oaisys.gr card describes the site with its homepage one-liner", () => {
+test("the oaisys.gr card describes the site in plain words", () => {
   const website = userConfig.socialNetworks?.find(
     (link) => link.url === "https://oaisys.gr",
   );
-  expect(website?.description).toBe(ONE_LINER);
+  expect(website?.description).toBe(SITE_LINK_LINE);
 });
 
-test("the contact cards no longer use the retired line", () => {
+test("the contact cards no longer use the retired lines", () => {
   const page = readFileSync("app/lib/OaisysContact.tsx", "utf8");
   for (const pattern of [/booking assistant/i, /tourism operators/i]) {
     expect(page).not.toMatch(pattern);
   }
+  const config = readFileSync("config/user.config.ts", "utf8");
+  for (const line of RETIRED_LINES) {
+    expect(page).not.toContain(line);
+    expect(config).not.toContain(line);
+  }
   expect(page).toContain(SITE_LINK_LINE);
-  expect(page).not.toContain(ONE_LINER);
   expect(page).toContain(APPROVED_INTRO);
 });
 

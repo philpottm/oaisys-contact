@@ -63,8 +63,7 @@ const userConfig: UserConfigType = {
       url: "https://oaisys.gr",
       iconSrc: "/assets/mark.png",
       title: "Oaisys",
-      description:
-        "Access modern technology to solve the problems costing you time and bookings.",
+      description: "See how we help small businesses in Greece.",
       group: "website",
     },
     {
