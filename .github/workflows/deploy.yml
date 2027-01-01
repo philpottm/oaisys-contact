@@ -34,7 +34,7 @@ jobs:
           NEXT_PUBLIC_CHATWOOT_WEBSITE_TOKEN: ${{ vars.CHATWOOT_WEBSITE_TOKEN }}
           NEXT_PUBLIC_CHATWOOT_INBOX_IDENTIFIER: ${{ vars.CHATWOOT_INBOX_IDENTIFIER }}
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: out
   deploy:
