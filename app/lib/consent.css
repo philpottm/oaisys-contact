@@ -1,0 +1,149 @@
+/* Cookie banner and the footer "Cookie settings" button (ConsentBanner.tsx,
+   CookieSettingsButton.tsx). The banner sits outside .oc-page, so it carries
+   its own Brand Kit 2 values: Ink #1e2420, Aegean #1868a0, Aegean deep
+   #12507c, Stone #e6e1d6, Muted #555f59. It is a light surface in both the
+   light and dark scheme, like the card sheet. Accept and Reject share one
+   class: same size, colour and weight, side by side. Nothing animates. */
+.oc-consent-banner {
+  position: fixed;
+  z-index: 45;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  background: #fff;
+  color: #1e2420;
+  font-family: var(--font-manrope), "Manrope", system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  border-top: 4px solid #1868a0;
+  box-shadow: 0 -8px 32px rgb(30 36 32 / 0.18);
+  color-scheme: light;
+}
+.oc-consent-banner[hidden] {
+  display: none;
+}
+.oc-consent-text {
+  margin: 0;
+  max-width: 62ch;
+}
+.oc-consent-text a {
+  color: #1868a0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.oc-consent-actions {
+  display: flex;
+  gap: 12px;
+}
+.oc-consent-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 20px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: #1868a0;
+  border: 2px solid #1868a0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.oc-consent-close {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: #1868a0;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.oc-consent-banner a:focus-visible,
+.oc-consent-btn:focus-visible,
+.oc-consent-close:focus-visible,
+.oc-cookie-settings:focus-visible {
+  outline: 3px solid #1e2420;
+  outline-offset: 2px;
+}
+.oc-consent-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* While the banner is open the page keeps room for it below the footer
+   (--consent-h is measured in ConsentBanner.tsx), so nothing is covered. */
+body.consent-open {
+  padding-bottom: var(--consent-h, 0px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .oc-consent-btn:hover {
+    background: #12507c;
+    border-color: #12507c;
+  }
+}
+
+@media (min-width: 640px) {
+  /* A floating card, centred, with the two buttons beside the text. */
+  .oc-consent-banner {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    max-width: 840px;
+    margin: 0 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 16px 20px;
+    border: 1px solid #a8d8f0;
+    border-top: 4px solid #1868a0;
+    border-radius: 16px;
+  }
+  .oc-consent-actions {
+    flex: 0 0 auto;
+    width: 280px;
+  }
+  .oc-consent-close {
+    align-self: center;
+  }
+  body.consent-open {
+    padding-bottom: calc(var(--consent-h, 0px) + 16px);
+  }
+}
+
+/* The footer button reads as a small link next to the copyright line. */
+.oc-cookie-settings {
+  min-height: 44px;
+  padding: 0 4px;
+  font: inherit;
+  font-size: 13px;
+  color: #1868a0;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@media print {
+  .oc-consent-banner,
+  .oc-cookie-settings {
+    display: none;
+  }
+}

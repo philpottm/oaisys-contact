@@ -2,6 +2,7 @@ import React from "react";
 import userConfig from "~/user.config";
 import OaisysChat from "./OaisysChat";
 import OaisysContactForm from "./OaisysContactForm";
+import CookieSettingsButton from "./CookieSettingsButton";
 
 /**
  * Oaisys contact page, drawn from the printed business card: the front (brand
@@ -347,6 +348,7 @@ const OaisysContact: React.FC = () => (
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/assets/mark.png" alt="" width={20} height={20} />
           <span>© {new Date().getFullYear()} {userConfig.fullName}</span>
+          <CookieSettingsButton />
         </footer>
       </section>
     </main>
