@@ -3,6 +3,7 @@
 import React, { useId, useRef, useState } from "react";
 import { getAttribution } from "./attribution";
 import { chatwootConfig } from "./chatwoot";
+import { announceLead } from "./consent";
 
 const EMAIL = "info@oaisys.gr";
 const MAILTO = `mailto:${EMAIL}?subject=Message%20for%20Oaisys`;
@@ -131,16 +132,22 @@ async function sendToChatwoot(data: FormData): Promise<void> {
   );
 }
 
-/** Honeypot, rate limit, then the send; resolves to the status to show. */
-async function submit(data: FormData): Promise<Status> {
-  if (String(data.get("website") ?? "")) return "done"; // a bot filled the hidden field: say nothing
-  if (rateLimited()) return "limited";
+/**
+ * Honeypot, rate limit, then the send. `status` is what to show; `sent` is
+ * true only when all three Chatwoot calls succeeded. The honeypot path shows
+ * the thank-you too, so `status` alone is not proof of a real send.
+ */
+async function submit(
+  data: FormData,
+): Promise<{ status: Status; sent: boolean }> {
+  if (String(data.get("website") ?? "")) return { status: "done", sent: false }; // a bot filled the hidden field: say nothing
+  if (rateLimited()) return { status: "limited", sent: false };
   try {
     await sendToChatwoot(data);
     markSent();
-    return "done";
+    return { status: "done", sent: true };
   } catch {
-    return "failed";
+    return { status: "failed", sent: false };
   }
 }
 
@@ -169,9 +176,11 @@ const OaisysContactForm: React.FC = () => {
     setErrors(found);
     if (Object.keys(found).length > 0) return;
     setStatus("sending");
-    const outcome = await submit(data);
+    const { status: outcome, sent } = await submit(data);
     setStatus(outcome);
     if (outcome === "done") queueMicrotask(() => doneRef.current?.focus());
+    // Tells the analytics layer about a real send only (no data travels with it).
+    if (sent) announceLead();
   };
 
   const errorProps = (name: Field) => ({

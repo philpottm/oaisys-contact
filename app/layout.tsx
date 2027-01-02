@@ -4,7 +4,9 @@ import { Manrope } from "next/font/google";
 import "@/assets/globals.css";
 import { Analytics, ThemeProvider } from "@/index";
 import { buildMetadata } from "@/seo";
-import { appUrl } from "./lib/siteMeta";
+import { appUrl, isShowcase } from "./lib/siteMeta";
+import ConsentBanner from "./lib/ConsentBanner";
+import { GA4_SNIPPET } from "./lib/consent";
 import { ThemePresetProvider } from "./lib/ThemePresetProvider";
 import { ATTRIBUTION_BOOT_SCRIPT } from "./lib/attribution";
 import { PRESET_BOOT_SCRIPT } from "./lib/themePreset";
@@ -64,6 +66,14 @@ export default function RootLayout({
             campaign code is stored and gone from the address bar before any
             other script (or the analytics component) can read the URL. */}
         <script dangerouslySetInnerHTML={{ __html: ATTRIBUTION_BOOT_SCRIPT }} />
+        {/* GA4 with Consent Mode v2 defaults all denied. It only queues
+            commands: there is no gtag.js tag here, consent.ts adds it after
+            Accept, so nothing reaches Google before a choice or after Reject.
+            It reads no URL, and runs after the boot script above anyway.
+            Not part of the showcase (Linkfolio's own site) build. */}
+        {!isShowcase && (
+          <script dangerouslySetInnerHTML={{ __html: GA4_SNIPPET }} />
+        )}
         <meta name="format-detection" content="telephone=no" />
         <link
           rel="mask-icon"
@@ -76,6 +86,8 @@ export default function RootLayout({
       </head>
 
       <body className={`${font.className} ${font.variable}`}>
+        {/* First in <body>, so it is first in the tab and reading order. */}
+        {!isShowcase && <ConsentBanner />}
         <ThemeProvider>
           <ThemePresetProvider>{children}</ThemePresetProvider>
         </ThemeProvider>

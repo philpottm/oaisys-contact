@@ -16,6 +16,14 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- **Cookie choice, GA4 and `generate_lead` on contact.oaisys.gr.** A banner and
+  a footer "Cookie settings" control; GA4 (`G-W480F2H2Z1`) with Consent Mode v2
+  defaults all denied and gtag.js held back until Accept; the choice kept in a
+  first-party `oaisys_consent` cookie on `.oaisys.gr` (shared with oaisys.gr,
+  182 days) with a localStorage fallback; and a `generate_lead` event with
+  `form_name`, `campaign_code` and UTMs (no personal data) after a real send of
+  the contact form, only while analytics are accepted. See the README section
+  "Cookie choice and GA4".
 - **Invisible lead attribution on contact.oaisys.gr.** A first-in-`<head>`
   boot script (`app/lib/attribution.ts`) keeps an opaque `?r=` / `#r=` campaign
   code for the life of the tab in one `sessionStorage` key (no cookie, no

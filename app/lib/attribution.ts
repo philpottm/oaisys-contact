@@ -5,8 +5,9 @@
  * A link from an Oaisys message can carry a short opaque campaign code,
  * `?r=<code>` (or `#r=<code>`). The boot script below is the first script in
  * <head>: it keeps the code for the life of the browser tab and removes it
- * from the address bar at once. Nothing else is stored or sent: no cookie, no
- * localStorage, no network request. When the visitor sends a message or opens
+ * from the address bar at once. Nothing else is stored or sent by this code:
+ * no cookie, no localStorage, no network request (the cookie choice in
+ * consent.ts is a separate, later feature). When the visitor sends a message or opens
  * the chat, `getAttribution()` supplies the three browser-written `oaisys_*`
  * Chatwoot attributes. The campaign and source are resolved server-side from
  * the code; the browser never writes them, and with no valid code it sends

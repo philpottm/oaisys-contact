@@ -122,8 +122,10 @@ parameter and not personal data. Spec:
   so Back is not trapped), leaving every other parameter and the fragment as
   they were.
 - **Storage.** `{ref, first_seen_at, landing}` under one `sessionStorage` key,
-  `oaisys:attribution`: scoped to the tab, gone when it closes. No cookie, no
-  `localStorage`, no network request. A newer valid code replaces the stored
+  `oaisys:attribution`: scoped to the tab, gone when it closes. This code sets
+  no cookie, writes no `localStorage` and makes no network request. (The
+  separate cookie choice, below, is the only cookie the site sets, and only
+  after the visitor picks Accept or Reject.) A newer valid code replaces the stored
   one; a URL with no code never erases it; a record older than 7 days is
   ignored on read. Blocked storage means no attribution and no error.
 - **Chatwoot.** The browser writes only `oaisys_ref`, `oaisys_landing` (host
@@ -149,3 +151,65 @@ parameter and not personal data. Spec:
 Tests: `tests/unit/attribution.spec.ts` (vitest: the script, the validator and
 the 7-day expiry) and `tests/chat/attribution.spec.ts` (Playwright, via
 `npm run test:chat`).
+
+### Cookie choice and GA4
+
+The card measures visits with Google Analytics 4 (`G-W480F2H2Z1`), but only for
+visitors who agree. The behaviour matches oaisys.gr (GuestPilotAI/oaisys PR
+#3472). It is part of the Oaisys deployment only; the Linkfolio showcase build
+(`LINKFOLIO_SHOWCASE=1`) carries no banner and no GA4, and Linkfolio's own
+analytics adapter (`config/user.config.ts`) stays unconfigured.
+
+- **Nothing before Accept.** `app/layout.tsx` puts one inline snippet in
+  `<head>`, right after the attribution script, that only queues Consent Mode v2
+  defaults (`analytics_storage`, `ad_storage`, `ad_user_data`,
+  `ad_personalization`, all `denied`) and the `config` call. There is no
+  gtag.js `<script>` in the page. `app/lib/consent.ts` adds it only on Accept,
+  after putting `consent update: analytics_storage granted` ahead of the queued
+  `config`, so the first page view is sent with consent. Only
+  `analytics_storage` is ever granted. Before a choice, and after Reject, the
+  browser makes no request to Google at all, and no `_ga` cookie exists.
+- **The banner** (`app/lib/ConsentBanner.tsx`, `consent.css`) is a labelled
+  region, first in `<body>`, fixed to the bottom. Accept and Reject are the same
+  button, side by side; nothing is pre-ticked; focus is never trapped. The
+  privacy link goes to https://oaisys.gr/privacy.html (this site has no privacy
+  page of its own). A "Cookie settings" button in the card footer reopens it
+  (Close and Escape work, and focus returns to the button).
+- **The choice** is one record, `{"v":1,"choice":"accepted"|"rejected","at":"<ISO
+  seconds>Z"}`, valid for 182 days and only for the wording version `v` (raise
+  `CHOICE_VERSION` in `consent.ts` when the banner text changes). It is stored
+  in a first-party cookie `oaisys_consent` on `Domain=.oaisys.gr; Path=/;
+  SameSite=Lax; Secure; Max-Age=15724800`, so oaisys.gr and contact.oaisys.gr
+  share it. The cookie value is the record, URL-encoded with
+  `encodeURIComponent` (the JSON holds `"` and `,`, which a cookie value may not).
+  On localhost or any host outside oaisys.gr the cookie has no `Domain` (and no
+  `Secure` on plain http), so local tests work. The same record is kept in
+  `localStorage` key `oaisys_consent` on this origin as a fallback for a browser
+  that refuses the cookie. **Precedence:** a valid cookie always wins (and is
+  copied into localStorage); only when the cookie is missing, expired, for
+  another version or malformed does a valid localStorage record count. Valid
+  means version 1, a known choice, under 182 days old and not more than five
+  minutes in the future. Blocked storage means the banner asks on each page.
+- **Withdrawing** (Reject from Cookie settings) writes `"rejected"` to the
+  cookie (it is never just deleted, so an old accept cannot live on in the other
+  site's storage), denies `analytics_storage`, sets `ga-disable-G-W480F2H2Z1`
+  and expires `_ga` and `_ga_*` for the host and its parent domains.
+- **`generate_lead`** fires once when "Send us a message" is sent for real (all
+  three Chatwoot calls succeeded), and only while analytics are accepted: never
+  queued, never for the honeypot, a validation error, a failed send or the
+  30 second rate limit. The form tells the page by dispatching a DOM
+  `CustomEvent` (`oaisys:lead`) on `document` after a real send. Parameters:
+  `form_name: "contact"`, `campaign_code` (the `?r=` code held for the tab, when
+  valid) and `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`,
+  `utm_term` when present in the address (each cut to 100 characters). No name,
+  email, business name, business type or message text. To report on
+  `campaign_code` and the `utm_*` names in GA4, register them as event-scoped
+  custom dimensions.
+- **Headers.** GitHub Pages cannot set headers, and the repo has no
+  Content-Security-Policy (no meta tag, no `_headers`), so the inline snippet
+  needs no hash. If one is ever added it must allow the inline snippet (pin its
+  SHA-256) and `https://www.googletagmanager.com` plus the GA4 endpoints.
+
+Tests: `tests/unit/consent.spec.ts` (vitest), `tests/chat/consent.spec.ts` and
+`tests/profile/consent.spec.ts` (Playwright; Google and Chatwoot are routed, so
+nothing real is sent).

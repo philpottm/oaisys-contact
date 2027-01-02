@@ -12,6 +12,18 @@ import { test, expect } from "@playwright/test";
  * locally recorded PNG.
  */
 test("the contact card renders as expected", async ({ page }) => {
+  // A stored cookie choice keeps the banner out of the frame; the footer's
+  // "Cookie settings" control is part of the card and stays in it.
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "oaisys_consent",
+      JSON.stringify({
+        v: 1,
+        choice: "rejected",
+        at: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
+      }),
+    );
+  });
   await page.goto("/");
 
   // Every card tile painted before the frame is captured. The page has no
