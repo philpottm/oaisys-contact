@@ -14,16 +14,16 @@ const RETIRED = [
   /OaiSYS|OaiSys/,
 ];
 
-/* The homepage one-liner on oaisys.gr, verbatim. It is the site link's
-   structured-data subtitle, not the lockup tagline: the tagline already sits
-   under the logo, so it appears only there. */
-const ONE_LINER =
-  "Access modern technology to solve the problems costing you time and bookings.";
-/* The same line with the approved problem line (manifest 4.1, Matthew,
-   18 Dec 2026): the contact card's visible "Visit oaisys.gr" row says
-   "time and money". */
-const SITE_LINK_LINE =
-  "Access modern technology to solve the problems costing you time and money.";
+/* 29 Dec 2026 (mystery shop re-test): the old "Access modern technology"
+   line, in either wording, no longer appears on the contact card or in its
+   structured data. The "Visit oaisys.gr" row says in plain words what a
+   visitor finds there. */
+const SITE_LINK_LINE = "See how we help small businesses in Greece.";
+const RETIRED_LINES = [
+  "Access modern technology",
+  "time and bookings",
+  "time and money",
+];
 const TAGLINE = "Your Business, Better.";
 
 /* Approved by Matthew Philpott on 18 Dec 2026, 10:55 Athens (manifest 6.2):
@@ -41,20 +41,24 @@ test("metadata carries the current positioning and brand string", () => {
   for (const pattern of RETIRED) expect(text).not.toMatch(pattern);
 });
 
-test("the oaisys.gr card describes the site with its homepage one-liner", () => {
+test("the oaisys.gr card describes the site in plain words", () => {
   const website = userConfig.socialNetworks?.find(
     (link) => link.url === "https://oaisys.gr",
   );
-  expect(website?.description).toBe(ONE_LINER);
+  expect(website?.description).toBe(SITE_LINK_LINE);
 });
 
-test("the contact cards no longer use the retired line", () => {
+test("the contact cards no longer use the retired lines", () => {
   const page = readFileSync("app/lib/OaisysContact.tsx", "utf8");
   for (const pattern of [/booking assistant/i, /tourism operators/i]) {
     expect(page).not.toMatch(pattern);
   }
+  const config = readFileSync("config/user.config.ts", "utf8");
+  for (const line of RETIRED_LINES) {
+    expect(page).not.toContain(line);
+    expect(config).not.toContain(line);
+  }
   expect(page).toContain(SITE_LINK_LINE);
-  expect(page).not.toContain(ONE_LINER);
   expect(page).toContain(APPROVED_INTRO);
 });
 
@@ -101,4 +105,48 @@ test("the contact page's LinkedIn icon links to the personal profile, after X", 
       `href:\\s*"${PERSONAL_LINKEDIN.replaceAll(".", "\\.")}",\\s*icon:\\s*"linkedin",\\s*label:\\s*"LinkedIn"`,
     ),
   );
+});
+
+/* 29 Dec 2026 (mystery shop, 24 Dec): the booking buttons on oaisys.gr land
+   here, so the page must offer the Digital Presence Check, keep "Book a
+   meeting", and put phone and WhatsApp ahead of the social links. */
+const CHECK_URL = "https://oaisys.gr/digital-presence-check/";
+
+test("the contact page offers the Digital Presence Check beside Book a meeting", () => {
+  const page = readFileSync("app/lib/OaisysContact.tsx", "utf8");
+  expect(page).toContain("Ask for your Digital Presence Check");
+  expect(page).toContain(`const CHECK_URL = "${CHECK_URL}"`);
+  expect(page).toContain("Book a meeting");
+  expect(page).toContain('href="https://book.oaisys.gr/"');
+  // Book first, the Check second, both ahead of the contact tiles.
+  expect(page.indexOf("Book a meeting")).toBeLessThan(
+    page.indexOf("Ask for your Digital Presence Check"),
+  );
+  expect(page.indexOf("Ask for your Digital Presence Check")).toBeLessThan(
+    page.indexOf('<div className="oc-grid">'),
+  );
+  const link = userConfig.socialNetworks?.find((l) => l.url === CHECK_URL);
+  expect(link?.title).toBe("Ask for your Digital Presence Check");
+});
+
+test("phone and WhatsApp come first among the tiles and before the socials", () => {
+  const page = readFileSync("app/lib/OaisysContact.tsx", "utf8");
+  const tiles = page.slice(
+    page.indexOf("const contactActions"),
+    page.indexOf("const moreActions"),
+  );
+  const titles = [...tiles.matchAll(/title:\s*"([^"]+)"/g)].map((m) => m[1]);
+  expect(titles).toEqual(["Call us", "WhatsApp", "Email us", "Find us"]);
+  expect(page.indexOf("contactActions.map")).toBeLessThan(
+    page.indexOf("socials.map"),
+  );
+});
+
+test("new Check copy keeps the copy rules", () => {
+  const page = readFileSync("app/lib/OaisysContact.tsx", "utf8");
+  const block = page.slice(
+    page.indexOf("const CHECK_URL"),
+    page.indexOf("const MAPS_URL"),
+  ) + page.slice(page.indexOf('className="oc-primary oc-check"'), page.indexOf('<div className="oc-grid">'));
+  expect(block).not.toMatch(/free|€|\$|guarantee|[–—]/i);
 });

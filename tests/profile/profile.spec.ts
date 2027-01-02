@@ -40,15 +40,14 @@ test("the root is the Oaisys contact card, not the landing page", async ({
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator(".oc-intro")).toHaveText(APPROVED_INTRO);
 
-  // The lockup tagline appears once, under the logo; the website row carries
-  // the homepage one-liner with the approved "time and money" problem line
-  // (manifest 4.1) instead of repeating the tagline.
+  // The lockup tagline appears once, under the logo; the website row says in
+  // plain words what a visitor finds on oaisys.gr, and the retired
+  // "Access modern technology" line is gone from the page.
   await expect(page.getByText("Your Business, Better.")).toHaveCount(1);
   await expect(
-    page.getByText(
-      "Access modern technology to solve the problems costing you time and money.",
-    ),
+    page.getByText("See how we help small businesses in Greece."),
   ).toHaveCount(1);
+  await expect(page.getByText("Access modern technology")).toHaveCount(0);
 
   // The template's own card never renders on this deployment.
   await expect(page.locator(".lf-card")).toHaveCount(0);
