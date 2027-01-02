@@ -18,7 +18,10 @@ test("the contact card renders as expected", async ({ page }) => {
   // scroll-triggered reveal, so visibility is the whole wait.
   await expect(page.locator(".oc-tile")).toHaveCount(4);
   await expect(page.locator(".oc-row")).toHaveCount(2);
-  await expect(page.locator(".oc-primary")).toBeVisible();
+  // Two full-width actions: "Book a meeting" and the Digital Presence Check.
+  await expect(page.locator(".oc-primary")).toHaveCount(2);
+  await expect(page.locator(".oc-primary").first()).toBeVisible();
+  await expect(page.locator(".oc-check")).toBeVisible();
   await expect(page.locator(".oc-tagline")).toBeVisible();
 
   // A visible element is not a painted one: images resolve asynchronously, and

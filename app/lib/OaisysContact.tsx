@@ -14,6 +14,7 @@ import OaisysContactForm from "./OaisysContactForm";
 
 type IconName =
   | "calendar"
+  | "check"
   | "mail"
   | "phone"
   | "whatsapp"
@@ -44,6 +45,12 @@ const Icon: React.FC<{ name: IconName; className?: string }> = ({
         <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
         <path d="M3.5 10h17M8 3v4M16 3v4" />
         <circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none" />
+      </g>
+    ),
+    check: (
+      <g {...stroke}>
+        <rect x="5" y="3.5" width="14" height="17" rx="2.5" />
+        <path d="m8.8 11.2 2.1 2.1 4.3-4.4M9 17h6" />
       </g>
     ),
     mail: (
@@ -142,16 +149,11 @@ const ADDRESS = "Agriteli, Kalamaria, Thessaloniki 551 32";
    Athens), verbatim — a const so the string stays character-for-character. */
 const PAGE_INTRO =
   "Tell us about your business. Book a no-obligation consultation, or email, call or message us on WhatsApp. We start with your problem and tell you honestly if we are not the right fit.";
+const CHECK_URL = "https://oaisys.gr/digital-presence-check/";
 const MAPS_URL =
   "https://www.google.com/maps/place//data=!4m2!3m1!1s0x14a83f749778655b:0x649b3306ae046387?sa=X&ved=1t:8290&hl=en-GB&ictx=111";
 
 const contactActions: Action[] = [
-  {
-    href: "mailto:info@oaisys.gr",
-    icon: "mail",
-    title: "Email us",
-    detail: "info@oaisys.gr",
-  },
   {
     href: `tel:${PHONE_E164}`,
     icon: "phone",
@@ -164,6 +166,12 @@ const contactActions: Action[] = [
     title: "WhatsApp",
     detail: "Message us",
     external: true,
+  },
+  {
+    href: "mailto:info@oaisys.gr",
+    icon: "mail",
+    title: "Email us",
+    detail: "info@oaisys.gr",
   },
   {
     href: MAPS_URL,
@@ -186,8 +194,7 @@ const moreActions: Action[] = [
     href: "https://oaisys.gr",
     icon: "globe",
     title: "Visit oaisys.gr",
-    detail:
-      "Access modern technology to solve the problems costing you time and money.",
+    detail: "See how we help small businesses in Greece.",
     external: true,
   },
 ];
@@ -261,6 +268,28 @@ const OaisysContact: React.FC = () => (
             <span className="oc-primary-title">Book a meeting</span>
             <span className="oc-primary-detail">
               20 minutes, no obligation
+            </span>
+          </span>
+          <span className="oc-chevron" aria-hidden="true">
+            →
+          </span>
+        </a>
+
+        <a
+          href={CHECK_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="oc-primary oc-check"
+        >
+          <span className="oc-primary-icon">
+            <Icon name="check" />
+          </span>
+          <span className="oc-primary-text">
+            <span className="oc-primary-title">
+              Ask for your Digital Presence Check
+            </span>
+            <span className="oc-primary-detail">
+              How your business shows up online
             </span>
           </span>
           <span className="oc-chevron" aria-hidden="true">
