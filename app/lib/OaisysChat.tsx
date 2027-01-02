@@ -80,6 +80,7 @@ const OaisysChat: React.FC = () => {
       type="button"
       className="oc-social"
       aria-label="Chat with Oaisys"
+      aria-describedby="oc-chat-note"
       aria-busy={loading}
       onClick={open}
     >
@@ -96,6 +97,31 @@ const OaisysChat: React.FC = () => {
         </g>
       </svg>
     </button>
+  );
+};
+
+/**
+ * The visible label for the chat icon (#3484, item 21). The icon alone had no
+ * text, and when the team is away Chatwoot only says "We are away at the
+ * moment", so the way to reach us sits in plain words under the social row.
+ * Like the icon, it renders only when the chat is configured. The away reply
+ * inside the widget itself is a Chatwoot setting and is not changed here.
+ */
+export const OaisysChatNote: React.FC<{
+  phoneDisplay: string;
+  phoneHref: string;
+  whatsappHref: string;
+}> = ({ phoneDisplay, phoneHref, whatsappHref }) => {
+  if (!chatwootConfig.websiteToken) return null;
+  return (
+    <p className="oc-chat-note" id="oc-chat-note">
+      Live chat: use the speech bubble icon above. If we are away, call{" "}
+      <a href={phoneHref}>{phoneDisplay}</a> or{" "}
+      <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+        message us on WhatsApp
+      </a>
+      .
+    </p>
   );
 };
 

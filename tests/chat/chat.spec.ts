@@ -50,6 +50,38 @@ test("the chat icon is a social icon: same size, last in the row, right of X", a
   expect(linkedin.x).toBeGreaterThan(x.x);
 });
 
+test("the chat icon has a visible label that gives phone and WhatsApp for when we are away", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const note = page.locator("#oc-chat-note");
+  await expect(note).toBeVisible();
+  await expect(note).toContainText("Live chat: use the speech bubble icon above.");
+  await expect(note).toContainText("If we are away");
+  await expect(note.getByRole("link", { name: "+30 694 1620276" })).toHaveAttribute(
+    "href",
+    "tel:+306941620276",
+  );
+  const whatsapp = note.getByRole("link", { name: "message us on WhatsApp" });
+  await expect(whatsapp).toHaveAttribute("href", "https://wa.me/306941620276");
+  await expect(whatsapp).toHaveAttribute("rel", "noopener noreferrer");
+});
+
+test("the chat note belongs to the icon and sits under the social row, inside the screen", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const note = page.locator("#oc-chat-note");
+  // The button points at the note, and its name is unchanged.
+  const chat = page.getByRole("button", { name: "Chat with Oaisys" });
+  await expect(chat).toHaveAttribute("aria-describedby", "oc-chat-note");
+  const row = await boxOf(page.locator(".oc-socials"));
+  const text = await boxOf(note);
+  expect(text.y).toBeGreaterThanOrEqual(row.y + row.height);
+  const viewport = page.viewportSize();
+  if (viewport) expect(text.x + text.width).toBeLessThanOrEqual(viewport.width);
+});
+
 test("the LinkedIn icon opens Matthew's personal profile like the other social links", async ({
   page,
 }) => {

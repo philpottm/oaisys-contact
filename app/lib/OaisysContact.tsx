@@ -1,6 +1,6 @@
 import React from "react";
 import userConfig from "~/user.config";
-import OaisysChat from "./OaisysChat";
+import OaisysChat, { OaisysChatNote } from "./OaisysChat";
 import OaisysContactForm from "./OaisysContactForm";
 
 /**
@@ -342,6 +342,11 @@ const OaisysContact: React.FC = () => (
           ))}
           <OaisysChat />
         </nav>
+        <OaisysChatNote
+          phoneDisplay={PHONE_DISPLAY}
+          phoneHref={`tel:${PHONE_E164}`}
+          whatsappHref={`https://wa.me/${PHONE_E164.slice(1)}`}
+        />
 
         <footer className="oc-footer">
           {/* eslint-disable-next-line @next/next/no-img-element */}
