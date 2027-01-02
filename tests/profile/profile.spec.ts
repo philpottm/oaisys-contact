@@ -119,6 +119,7 @@ test("without Chatwoot build variables the card has no chat icon and no form", a
 }) => {
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Chat with Oaisys" })).toHaveCount(0);
+  await expect(page.locator("#oc-chat-note")).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Send us a message/ })).toHaveCount(0);
   await expect(page.locator('script[src*="packs/js/sdk.js"]')).toHaveCount(0);
   await expect(page.locator(".oc-socials > *")).toHaveCount(5);

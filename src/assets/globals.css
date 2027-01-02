@@ -1434,6 +1434,17 @@
   gap: 14px;
   padding-top: 8px;
 }
+/* The words for the chat icon, under the social row: centred, small, with the
+   phone and WhatsApp links underlined so they read as links. */
+.oc-chat-note {
+  margin: 0;
+  padding: 4px 8px 0;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--oc-ink);
+}
+.oc-chat-note a { color: var(--oc-blue); font-weight: 600; text-decoration: underline; }
 .oc-back .oc-social {
   --oc-icon-cut: #fff;
   width: 46px;
